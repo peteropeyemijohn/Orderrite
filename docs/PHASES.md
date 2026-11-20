@@ -163,6 +163,7 @@ JavaScript only (EAS Update, fingerprint unchanged `f5a3e21d…`). No white load
 - Not ready after 3 s: the splash fades into an identical in-app violet screen (`src/startup/StartupScreen.tsx`, same mark size and place, checked against app.json by a shared test), the waking-up hint fades in, and the screen fades out (400 ms) when the server answers. Reduce Motion: instant switches. Safety net: never longer than 130 s.
 - Android buttons are white on the violet screen and set dark again when it leaves (start and end of the fade, after the splash, and 1 s later); return to the app and theme changes re-apply the wanted colour.
 - Screens report "ready" with `useStartupReady()` (start screen, login).
+- Verified on the Android APK (2026-11-20, EAS Update group `6f7dca09` from main, commit a8dd092, runtime `f5a3e21d…`): server awake and asleep, phone Light and Dark mode, navigation bar buttons dark after the violet screen, Reduce Motion. All passed.
 - Tested in the web preview against a fake sleepy server, recording every frame: server awake, waking after 8 s and 20 s, never waking (error at 121 s, Try again works) and Reduce Motion. No white or empty frame after the violet screen appeared in any run.
 
 ## Phase 4: Admin panel, vendor dashboard and seed data

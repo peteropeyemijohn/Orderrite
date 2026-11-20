@@ -9,7 +9,6 @@ Ideas and features that are **not** in Plan A. When something new comes up durin
 
 ## Customer experience (suggested in Phase 3)
 - Delivery address picker on the home screen ("Delivering to …", change address)
-- After the violet splash, a white loading screen showed while the app started. Fix on branch `smooth-startup` (`src/startup/StartupScreen.tsx`: the splash stays until the first screen is ready, then a violet screen with the waking-up hint; fades into the app). Open until verified on the APK.
 
 ## Moved out of Plan A
 - Push notifications for order updates (Firebase Cloud Messaging)
@@ -17,6 +16,7 @@ Ideas and features that are **not** in Plan A. When something new comes up durin
 - Reorder from order history
 
 ## Technical improvements for later
+- Shorten the wake-check wait (`WAKE_TRY_TIMEOUT_MS`, 20 s per try in `apps/mobile/src/lib/api.ts`): when one check hangs, the app waits the full 20 s before asking again, so a server that woke at 20 s was only seen at 34 s in a test. A shorter per-try wait (e.g. 5–8 s) notices the server sooner; keep the 120 s total.
 - Orbit does not react to Reduce Motion changes while the app is open; only on restart.
 - Deploy the API on Render with Docker (the image in `apps/api/Dockerfile` already builds and runs in CI). Today Render builds with `scripts/render-build.sh` instead.
 - **Use `expo-blur`** (already installed in the SDK 58 build, not used yet; ships as an EAS Update) for true frosted glass: the photo behind a Glass chip is blurred, not just tinted, so the tint can be lighter and the chips feel deeper. Keep today's no-blur Glass as the fallback on slow Android phones (Android blur is experimental and costs performance) and with Reduce Transparency. Glass gains a `blur` option; no screen changes.
