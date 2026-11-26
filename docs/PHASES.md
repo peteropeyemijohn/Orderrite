@@ -9,7 +9,7 @@ Status key: ⬜ not started · 🟨 in progress · ✅ done
 | 1 | Project setup and database (local only) | ✅ |
 | 2 | Phone login | ✅ |
 | 2b | Deploy a test environment | ✅ |
-| 3 | Design system | 🟨 |
+| 3 | Design system | ✅ |
 | 4 | Admin panel, vendor dashboard and seed data | ⬜ |
 | 5 | Customer browsing and cart | ⬜ |
 | 6 | Checkout, Paystack test payments and order statuses | ⬜ |
