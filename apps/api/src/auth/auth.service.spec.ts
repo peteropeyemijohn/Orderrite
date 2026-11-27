@@ -20,7 +20,13 @@ function setup({ demoMode, existingUser }: { demoMode: boolean; existingUser?: P
     },
   };
   const otp = { requestCode: vi.fn(() => Promise.resolve({ expiresInSeconds: 300, resendInSeconds: 60 })), verifyCode: vi.fn(() => Promise.resolve()) };
-  const tokens = { issue: vi.fn(() => Promise.resolve({ accessToken: 'a', refreshToken: 'r', accessTokenExpiresIn: 900 })) };
+  const pair = { accessToken: 'a', refreshToken: 'r', accessTokenExpiresIn: 900 };
+  const tokens = {
+    issue: vi.fn(() => Promise.resolve(pair)),
+    rotate: vi.fn(() => Promise.resolve({ userId: user?.id ?? 'new', familyId: 'f1', userAgent: undefined })),
+    continueFamily: vi.fn(() => Promise.resolve(pair)),
+    revoke: vi.fn(() => Promise.resolve()),
+  };
   const countries = { getDefault: () => Promise.resolve({ code: 'NG', name: 'Nigeria', dialCode: '+234' }) };
   const service = new AuthService(
     prisma as unknown as PrismaService,
@@ -29,7 +35,7 @@ function setup({ demoMode, existingUser }: { demoMode: boolean; existingUser?: P
     countries as unknown as CountriesService,
     { DEMO_MODE: demoMode },
   );
-  return { service, prisma, otp };
+  return { service, prisma, otp, tokens };
 }
 
 const demoCodeUsed = (otp: ReturnType<typeof setup>['otp']) =>
@@ -60,29 +66,51 @@ describe('AuthService', () => {
     await expect(service.verifyCode('08031234567', '123456')).rejects.toMatchObject({ code: 'ACCOUNT_DISABLED' });
   });
 
-  describe('published demo code', () => {
+  describe('public demo (DEMO_MODE)', () => {
     it('is never used when DEMO_MODE is off', async () => {
       const { service, otp } = setup({ demoMode: false });
       await service.requestCode('08031234567');
       expect(demoCodeUsed(otp)).toBe(false);
     });
 
-    it('works for brand-new numbers in DEMO_MODE', async () => {
-      const { service, otp } = setup({ demoMode: true });
-      await service.requestCode('08031234567');
-      expect(demoCodeUsed(otp)).toBe(true);
+    it('lets ordinary numbers sign in when DEMO_MODE is off', async () => {
+      const { service } = setup({ demoMode: false });
+      await expect(service.verifyCode('08031234567', '123456')).resolves.toMatchObject({ user: { phone: '+2348031234567' } });
     });
 
-    it('works for demo accounts in DEMO_MODE', async () => {
+    it('uses the demo code for the demo accounts', async () => {
       const { service, otp } = setup({ demoMode: true, existingUser: { role: 'ADMIN', isDemo: true, phone: '+2340000000004' } });
       await service.requestCode('+2340000000004');
       expect(demoCodeUsed(otp)).toBe(true);
     });
 
-    it.each(['ADMIN', 'VENDOR', 'RIDER'])('does NOT work for a real %s account, even in DEMO_MODE', async (role) => {
-      const { service, otp } = setup({ demoMode: true, existingUser: { role, isDemo: false } });
-      await service.requestCode('08031234567');
-      expect(demoCodeUsed(otp)).toBe(false);
+    it('refuses a code for any non-demo number, and sends nothing', async () => {
+      const { service, otp } = setup({ demoMode: true });
+      await expect(service.requestCode('08031234567')).rejects.toMatchObject({ code: 'DEMO_NUMBERS_ONLY' });
+      expect(otp.requestCode).not.toHaveBeenCalled();
+    });
+
+    it('never creates an account for a non-demo number', async () => {
+      const { service, otp, prisma } = setup({ demoMode: true });
+      await expect(service.verifyCode('08031234567', '123456')).rejects.toMatchObject({ code: 'DEMO_NUMBERS_ONLY' });
+      expect(otp.verifyCode).not.toHaveBeenCalled();
+      expect(prisma.user.upsert).not.toHaveBeenCalled();
+    });
+
+    it.each(['CUSTOMER', 'ADMIN', 'VENDOR', 'RIDER'])('refuses an existing real %s account', async (role) => {
+      const { service } = setup({ demoMode: true, existingUser: { role, isDemo: false } });
+      await expect(service.requestCode('08031234567')).rejects.toMatchObject({ code: 'DEMO_NUMBERS_ONLY' });
+    });
+
+    it('ends old sessions of non-demo accounts', async () => {
+      const { service, tokens } = setup({ demoMode: true, existingUser: {} });
+      await expect(service.refresh('old-token')).rejects.toMatchObject({ code: 'SESSION_EXPIRED' });
+      expect(tokens.revoke).toHaveBeenCalledWith('old-token');
+    });
+
+    it('keeps demo account sessions working', async () => {
+      const { service } = setup({ demoMode: true, existingUser: { isDemo: true, phone: '+2340000000001' } });
+      await expect(service.refresh('token')).resolves.toMatchObject({ user: { phone: '+2340000000001' } });
     });
   });
 });

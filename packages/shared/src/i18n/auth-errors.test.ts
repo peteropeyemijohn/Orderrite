@@ -15,3 +15,7 @@ test('falls back to friendly messages', () => {
   assert.match(authErrorMessage(undefined), /Can't reach/);
   assert.match(authErrorMessage({ statusCode: 500, code: 'SOMETHING_ODD' }), /Something went wrong/);
 });
+
+test('explains the demo-numbers-only rule', () => {
+  assert.match(authErrorMessage({ statusCode: 403, code: 'DEMO_NUMBERS_ONLY' }), /only works with the demo accounts/);
+});

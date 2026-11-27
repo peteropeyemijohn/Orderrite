@@ -107,7 +107,7 @@ Launch city is Akure, Nigeria, but the product will expand to other Nigerian cit
 - Prisma migrations get `connect_timeout=30` added in `prisma.config.ts` (the owner's connection to London can be slow).
 - Auth (Phase 2): every API endpoint requires sign-in unless marked `@Public()`. Restrict by role with `@Roles('ADMIN')`; read the user with `@CurrentUser()`. Errors use `ApiError` with a stable `code`; apps translate codes via `authErrorMessage` in `packages/shared`.
 - Sign-in codes are printed in logs ONLY in development or DEMO_MODE (`otp-provider.factory.ts`). NODE_ENV defaults to production; `pnpm --filter api dev` sets development.
-- The demo code (123456) never works for real (non-demo) ADMIN, VENDOR or RIDER accounts.
+- In DEMO_MODE only the four demo numbers can sign in (`DEMO_NUMBERS_ONLY`); any other number is refused before a code is made or an account created. The demo code (123456) also never works for real (non-demo) ADMIN, VENDOR or RIDER accounts.
 - Web session: httpOnly cookies set by the Next.js server (server actions); `src/proxy.ts` refreshes tokens before dashboard pages. The browser never sees tokens. Web needs `API_URL` (server-only).
 - Mobile session: refresh token in expo-secure-store, access token in memory (`src/auth/AuthProvider.tsx`). Screen groups are guarded by role with `Stack.Protected` in `src/app/_layout.tsx`. Rider code lives in `src/rider` and `src/app/(rider)`.
 - Tests use in-memory fakes (`apps/api/src/test-utils/fakes.ts`), not the real database.

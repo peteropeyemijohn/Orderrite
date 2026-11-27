@@ -12,6 +12,7 @@ export function authErrorMessage(error: ApiErrorBody | undefined, t = en): strin
     case 'RESEND_TOO_SOON':
       return errors.RESEND_TOO_SOON(error.retryAfterSeconds ?? 60);
     case 'INVALID_PHONE':
+    case 'DEMO_NUMBERS_ONLY':
     case 'INVALID_INPUT':
     case 'TOO_MANY_CODES':
     case 'OTP_UNAVAILABLE':

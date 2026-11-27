@@ -5,6 +5,7 @@ import { ENV, type Env } from '../config/env.js';
 import { CountriesService } from '../countries/countries.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { OtpService } from './otp.service.js';
+import { isDemoPhone } from './demo-accounts.js';
 import { normalizePhone } from './phone.js';
 import { TokensService, type TokenPair } from './tokens.service.js';
 
@@ -24,6 +25,7 @@ export class AuthService {
 
   async requestCode(rawPhone: string, ipAddress?: string) {
     const phone = await this.normalize(rawPhone);
+    this.assertAllowedOnDemo(phone);
     const user = await this.prisma.user.findUnique({ where: { phone }, select: userSelect });
     const result = await this.otp.requestCode(phone, { ipAddress, useDemoCode: this.canUseDemoCode(user) });
     return { phone, ...result };
@@ -31,6 +33,7 @@ export class AuthService {
 
   async verifyCode(rawPhone: string, code: string, userAgent?: string): Promise<SessionResponse> {
     const phone = await this.normalize(rawPhone);
+    this.assertAllowedOnDemo(phone);
     await this.otp.verifyCode(phone, code);
 
     // First sign-in creates the account. New accounts are ALWAYS customers;
@@ -52,7 +55,9 @@ export class AuthService {
   async refresh(refreshToken: string): Promise<SessionResponse> {
     const { userId, familyId, userAgent } = await this.tokens.rotate(refreshToken);
     const user = await this.prisma.user.findUnique({ where: { id: userId }, select: userSelect });
-    if (!user || !user.isActive) {
+    // On the demo, sessions of non-demo accounts made before the
+    // demo-numbers-only rule end here too.
+    if (!user || !user.isActive || (this.env.DEMO_MODE && !isDemoPhone(user.phone))) {
       await this.tokens.revoke(refreshToken);
       throw new ApiError(HttpStatus.UNAUTHORIZED, 'SESSION_EXPIRED', 'Your session has ended. Please sign in again.');
     }
@@ -65,9 +70,21 @@ export class AuthService {
   }
 
   /**
-   * In DEMO_MODE the published code works for demo accounts, brand-new numbers
-   * and ordinary customers. It never works for real (non-demo) admin, vendor
-   * or rider accounts: those still get a random code, printed in the server log.
+   * The public demo (DEMO_MODE) only lets the demo numbers sign in. Anyone can
+   * read the demo code, so any other number would be open to anyone who types
+   * it, and we don't want real people's numbers (or later their addresses)
+   * stored in the demo database.
+   */
+  private assertAllowedOnDemo(phone: string): void {
+    if (this.env.DEMO_MODE && !isDemoPhone(phone)) {
+      throw new ApiError(HttpStatus.FORBIDDEN, 'DEMO_NUMBERS_ONLY', 'This demo only works with the demo accounts below.');
+    }
+  }
+
+  /**
+   * The published demo code, only in DEMO_MODE (where only demo numbers get this
+   * far). Extra safety: it never works for a real (non-demo) admin, vendor or
+   * rider account; those get a random code, printed in the server log.
    */
   private canUseDemoCode(user: { role: string; isDemo: boolean } | null): boolean {
     if (!this.env.DEMO_MODE) return false;

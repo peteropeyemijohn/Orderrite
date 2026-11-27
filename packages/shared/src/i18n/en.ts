@@ -42,6 +42,7 @@ export const en = {
     webOnlyStaff: 'This dashboard is for vendors and admins. Customers and riders use the Orderrite app.',
     errors: {
       INVALID_PHONE: 'Please enter a valid phone number.',
+      DEMO_NUMBERS_ONLY: 'This demo only works with the demo accounts below.',
       INVALID_INPUT: 'Please check what you typed.',
       RESEND_TOO_SOON: (seconds: number) => `Please wait ${seconds} seconds before asking for a new code.`,
       TOO_MANY_CODES: 'Too many codes requested for this number. Please try again in an hour.',

@@ -5,7 +5,8 @@
 // settings, and the first admin user from ADMIN_PHONE.
 // Only when DEMO_MODE=true: the demo accounts (never in a private database).
 // In DEMO_MODE, ADMIN_PHONE is optional and normally left out: the public demo
-// uses the demo admin account, so no real phone number is stored there.
+// uses the demo admin account, so no real phone number is stored there
+// (and in DEMO_MODE only demo numbers can sign in anyway).
 // Test vendors come in Phase 4.
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
