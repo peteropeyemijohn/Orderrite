@@ -6,6 +6,7 @@ Ideas and features that are **not** in Plan A. When something new comes up durin
 - Google and Apple sign-in
 - Sign-in codes by WhatsApp
 - Terms of Service and Privacy Policy pages (linked from the login screen)
+- Add or change your name in the app (Account screen). Needs a new API endpoint (update my profile, with input checks) and a small edit screen; today accounts without a name show "No name added yet".
 
 ## Customer experience (suggested in Phase 3)
 - Delivery address picker on the home screen ("Delivering to …", change address)

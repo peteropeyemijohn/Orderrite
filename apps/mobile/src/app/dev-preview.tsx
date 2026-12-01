@@ -26,7 +26,8 @@ import { TabBarView } from '@/components/TabBar';
 import { Screen } from '@/components/ui';
 import { VendorCard } from '@/components/VendorCard';
 import { Wordmark } from '@/components/Wordmark';
-import { SAMPLE_BLURHASH, SAMPLE_CITY, SAMPLE_CUSTOMER_NAME, SAMPLE_DEMO_USER, SAMPLE_OPENS_AT, SAMPLE_VENDORS, unsplash, unsplashPlaceholder, type SampleVendor } from '@/dev/sampleData';
+import { useStartupReady } from '@/startup/startupReady';
+import { SAMPLE_BLURHASH, SAMPLE_CITY, SAMPLE_CUSTOMER_NAME, SAMPLE_DEMO_USER, SAMPLE_NAMELESS_USER, SAMPLE_OPENS_AT, SAMPLE_VENDORS, unsplash, unsplashPlaceholder, type SampleVendor } from '@/dev/sampleData';
 import { useStyles, useTheme } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/theme';
 
@@ -41,6 +42,8 @@ export default function DevPreviewScreen() {
   const [activeTab, setActiveTab] = useState('home');
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
+  // Sample data only, nothing to wait for: lift the start-up cover at once when opened directly.
+  useStartupReady(true);
 
   const vendorMeta = (v: SampleVendor) => [en.vendor.deliveryFee(formatMoney(v.deliveryFee, NAIRA))];
   const vendorCard = (v: SampleVendor) => (
@@ -161,6 +164,7 @@ export default function DevPreviewScreen() {
 
       <Section title={p.accountCard}>
         <AccountCard user={SAMPLE_DEMO_USER} />
+        <AccountCard user={SAMPLE_NAMELESS_USER} />
       </Section>
 
       <Section title={p.badges}>

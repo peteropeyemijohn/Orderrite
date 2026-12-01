@@ -1,4 +1,6 @@
 // All user-facing text lives here so other languages can be added later.
+import { displayName } from './display-name.ts';
+
 export const en = {
   appName: 'Orderrite',
   common: {
@@ -82,8 +84,8 @@ export const en = {
   },
   customerHome: {
     greeting: (name?: string | null) => {
-      const first = name?.trim().split(/\s+/)[0];
-      return first ? `Hello, ${first}` : 'Hello!';
+      const first = displayName(name)?.split(/\s+/)[0];
+      return first ? `Hello, ${first}` : 'Welcome!';
     },
     deliveringIn: 'Delivering in',
     searchPlaceholder: 'Search restaurants and dishes',
@@ -108,6 +110,7 @@ export const en = {
   account: {
     title: 'Account',
     demoChip: 'Demo account',
+    noName: 'No name added yet',
     logOutTitle: 'Log out?',
     logOutBody: 'You will need a new sign-in code to come back.',
   },
@@ -149,7 +152,7 @@ export const en = {
     search: 'Search bar',
     badges: 'Promo badges',
     vendors: 'Vendor cards',
-    accountCard: 'Account card (demo account)',
+    accountCard: 'Account cards (demo account, no name)',
     images: 'Images (crop ratios and blurred placeholder)',
     skeletons: 'Loading skeletons',
     emptyError: 'Empty and error states',
@@ -184,7 +187,10 @@ export const en = {
     title: 'Dashboard',
     adminWelcome: 'Welcome, Admin',
     adminSubtitle: 'Vendors, riders, orders and fees will be managed here.',
-    vendorWelcome: 'Welcome',
+    vendorWelcome: (name?: string | null) => {
+      const shown = displayName(name);
+      return shown ? `Welcome, ${shown}` : 'Welcome';
+    },
     vendorSubtitle: 'Your menu and orders will appear here.',
   },
 } as const;

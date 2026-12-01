@@ -51,6 +51,8 @@ export const SAMPLE_CITY = {
 /** Made-up customer name (long, to test truncation) and opening time for the preview. */
 /** A made-up demo customer, to preview the account card. */
 export const SAMPLE_DEMO_USER = { id: 'sample', phone: '+2340000000001', name: 'Demo Customer', role: 'CUSTOMER', isDemo: true } as const;
+/** An account without a name (made-up number), to preview the "No name added yet" card. */
+export const SAMPLE_NAMELESS_USER = { id: 'sample-2', phone: '+2340000000009', name: null, role: 'CUSTOMER', isDemo: false } as const;
 
 export const SAMPLE_CUSTOMER_NAME = 'Tolulope Adeyemi-Bankole';
 export const SAMPLE_OPENS_AT = '8:00 AM';

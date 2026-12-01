@@ -1,16 +1,21 @@
 import { StyleSheet, View } from 'react-native';
-import { en, formatPhone, type AuthUser } from 'shared';
+import { displayName, en, formatPhone, type AuthUser } from 'shared';
 import { useStyles, useTheme } from '@/theme/ThemeProvider';
 import type { Theme } from '@/theme/theme';
 import { AppText } from './AppText';
 import { Card } from './Card';
 import { Icon } from './Icon';
 
-/** Shows who is signed in: name, phone number, and a chip on demo accounts. */
+/**
+ * Shows who is signed in: name and phone number (or, without a name, the phone
+ * number and "No name added yet", so the card keeps the same two lines), and a
+ * chip on demo accounts.
+ */
 export function AccountCard({ user }: { user: AuthUser }) {
   const theme = useTheme();
   const styles = useStyles(makeStyles);
   const phone = formatPhone(user.phone);
+  const name = displayName(user.name);
   return (
     <Card>
       <View style={styles.row}>
@@ -19,13 +24,11 @@ export function AccountCard({ user }: { user: AuthUser }) {
         </View>
         <View style={styles.flex}>
           <AppText variant="heading" numberOfLines={1}>
-            {user.name ?? phone}
+            {name ?? phone}
           </AppText>
-          {user.name && (
-            <AppText variant="label" tone="muted">
-              {phone}
-            </AppText>
-          )}
+          <AppText variant="label" tone="muted">
+            {name ? phone : en.account.noName}
+          </AppText>
           {user.isDemo && (
             <View style={styles.chip}>
               <Icon name="flask-outline" size="sm" color={theme.colors.primary} />

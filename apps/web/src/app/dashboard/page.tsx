@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { en } from 'shared';
+import { displayName, en } from 'shared';
 import { getCurrentStaffUser } from '@/lib/current-user';
 import { logout } from './actions';
 
@@ -22,7 +22,7 @@ async function DashboardContent() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">{isAdmin ? en.dashboard.adminWelcome : `${en.dashboard.vendorWelcome}, ${user.name ?? ''}`}</h1>
+        <h1 className="text-3xl font-bold">{isAdmin ? en.dashboard.adminWelcome : en.dashboard.vendorWelcome(user.name)}</h1>
         <form action={logout}>
           <button className="rounded-full border border-border bg-surface px-4 py-2 font-semibold" type="submit">
             {en.common.logOut}
@@ -32,7 +32,7 @@ async function DashboardContent() {
       <p className="text-muted">{isAdmin ? en.dashboard.adminSubtitle : en.dashboard.vendorSubtitle}</p>
       <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 rounded-card bg-surface p-4 shadow-soft">
         <dt className="text-muted">{en.home.signedInAs}</dt>
-        <dd>{user.name ?? user.phone}</dd>
+        <dd>{displayName(user.name) ?? user.phone}</dd>
         <dt className="text-muted">{en.home.phone}</dt>
         <dd>{user.phone}</dd>
         <dt className="text-muted">{en.home.role}</dt>
