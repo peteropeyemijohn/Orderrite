@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { displayName, en } from 'shared';
 import { getCurrentStaffUser } from '@/lib/current-user';
-import { logout } from './actions';
 
 export default function DashboardPage() {
   return (
@@ -23,7 +22,8 @@ async function DashboardContent() {
     <>
       <header className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">{isAdmin ? en.dashboard.adminWelcome : en.dashboard.vendorWelcome(user.name)}</h1>
-        <form action={logout}>
+        {/* A plain post to /logout, so the browser loads /login fresh (see src/app/logout/route.ts). */}
+        <form method="post" action="/logout">
           <button className="rounded-full border border-border bg-surface px-4 py-2 font-semibold" type="submit">
             {en.common.logOut}
           </button>

@@ -8,6 +8,9 @@ Ideas and features that are **not** in Plan A. When something new comes up durin
 - Terms of Service and Privacy Policy pages (linked from the login screen)
 - Add or change your name in the app (Account screen). Needs a new API endpoint (update my profile, with input checks) and a small edit screen; today accounts without a name show "No name added yet".
 
+## Web dashboard
+- Consider an unsaved-changes warning on the vendor and admin forms (Phase 4), so leaving a half-filled form doesn't lose it. A plain logout confirmation on the web is not needed.
+
 ## Customer experience (suggested in Phase 3)
 - Delivery address picker on the home screen ("Delivering to …", change address)
 
